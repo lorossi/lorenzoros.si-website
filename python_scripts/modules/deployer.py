@@ -19,6 +19,7 @@ from modules.settings import DeployerSettings
 logger = logging.getLogger(__name__)
 
 KEY_TYPE_PREFIXES = ("ssh-", "ecdsa-", "sk-")
+CONNECT_TIMEOUT = 30  # seconds to wait for the TCP connection to the server
 
 KEY_CLASSES: tuple[type[paramiko.PKey], ...] = (
     paramiko.Ed25519Key,
@@ -154,6 +155,7 @@ class Deployer:
             passphrase=self._settings.private_key_passphrase or None,
             allow_agent=False,
             look_for_keys=False,
+            timeout=CONNECT_TIMEOUT,
         )
         self._sftp = self._client.open_sftp()
         logger.info("Connected.")
