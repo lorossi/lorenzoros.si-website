@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from modules.article import (
+from app.article import (
     Article,
     group_by_tag,
     group_by_year,

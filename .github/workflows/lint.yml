@@ -23,13 +23,13 @@ jobs:
         uses: astral-sh/setup-uv@v6
 
       - name: Ruff format
-        run: uv run ruff format --check python_scripts tests
+        run: uv run ruff format --check app tests
 
       - name: Ruff lint
-        run: uv run ruff check python_scripts tests
+        run: uv run ruff check app tests
 
       - name: ty
-        run: uv run ty check python_scripts tests
+        run: uv run ty check app tests
 
   js-css:
     name: JS and CSS (biome)
@@ -58,7 +58,7 @@ jobs:
         uses: astral-sh/setup-uv@v6
 
       - name: djlint format
-        run: uv run djlint python_scripts/templates --check
+        run: uv run djlint app/templates --check
 
       - name: djlint lint
-        run: uv run djlint python_scripts/templates --lint
+        run: uv run djlint app/templates --lint

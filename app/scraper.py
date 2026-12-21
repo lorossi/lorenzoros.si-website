@@ -10,9 +10,9 @@ from typing import Any
 
 import requests
 
-from modules.github import GitHub
-from modules.repository import Repository
-from modules.settings import ScraperSettings
+from app.github import GitHub
+from app.repository import Repository
+from app.settings import ScraperSettings
 
 logger = logging.getLogger(__name__)
 

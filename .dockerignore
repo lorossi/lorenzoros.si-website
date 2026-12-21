@@ -1,0 +1,15 @@
+.git
+.github
+.venv
+.cache
+.ruff_cache
+.pytest_cache
+.vscode
+**/__pycache__
+dist
+python_scripts
+tests
+deploy
+.env
+*settings*.toml
+!settings.example.toml

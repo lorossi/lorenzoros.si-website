@@ -1,0 +1,120 @@
+name: Deploy
+
+# Builds the image, pushes it to GHCR, then makes the VPS pull it and restart
+# the container (see the README). The GitHub data is refreshed by the app
+# itself, so no scheduled run is needed.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "app/**"
+      - "public_html/**"
+      - "blog/**"
+      - "tests/**"
+      - "settings.example.toml"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "biome.json"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "compose.yaml"
+      - ".github/workflows/deploy.yml"
+      - ".github/workflows/lint.yml"
+      - ".github/workflows/test.yml"
+  workflow_dispatch: # Allows manual triggering
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/lorossi/lorenzoros.si-website
+
+# never deploy twice at once, but let a running deploy finish
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  lint:
+    uses: ./.github/workflows/lint.yml
+
+  test:
+    uses: ./.github/workflows/test.yml
+
+  image:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # tagged with the commit (what the VPS runs) and latest
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: [image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: deploy
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          # the output of `ssh-keyscan <host>`: the server must present that key
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host vps\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/id_deploy\n  BatchMode yes\n  ConnectTimeout 30\n' \
+            "$DEPLOY_HOST" "$DEPLOY_USER" > ~/.ssh/config
+
+      # compose.yaml is copied too, so changes to it are deployed as well
+      - name: Pull the image and restart on the VPS
+        run: |
+          scp compose.yaml "vps:$DEPLOY_PATH/compose.yaml"
+          ssh vps bash -s -- "$DEPLOY_PATH" "$GITHUB_SHA" <<'SCRIPT'
+          set -euo pipefail
+          cd "$1"
+          export SITE_TAG="$2"
+          docker compose pull --quiet
+          docker compose up -d --no-build --remove-orphans --wait --wait-timeout 120
+          docker image prune -f
+          SCRIPT
+
+      - name: Check the website
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 5 https://lorenzoros.si/healthz
