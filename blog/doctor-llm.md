@@ -1,5 +1,5 @@
 +++
-title = "Doctor LLM or How I Learned to Stop Worrying and Love the AI"
+title = "Dr. LLM or: How I Learned to Stop Worrying and Love the AI"
 date = 2026-12-21
 description = "My slow descent into vibe-coded madness."
 tags = ["ai"]
