@@ -1,21 +1,23 @@
 [project]
 name = "lorenzoros-si-website"
 version = "0.1.0"
-description = "Static site generator and deployer for lorenzoros.si"
+description = "The lorenzoros.si website, as a FastAPI application"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "fastapi>=0.168.4",
     "jinja2>=3.1.6",
     "latex2mathml>=3.81.1",
     "markdown-it-py>=3.0.0",
     "mdit-py-plugins>=0.7.0",
-    "paramiko>=3.5.0",
     "requests>=2.32.3",
+    "uvicorn[standard]>=0.58.0",
 ]
 
 [dependency-groups]
 dev = [
     "djlint>=1.54.0",
+    "httpx2>=2.18.1",
     "pytest>=9.2.0",
     "ruff>=0.6",
     "ty>=0.0.89",
@@ -26,12 +28,12 @@ package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["python_scripts"]
+pythonpath = ["."]
 
 [tool.ruff]
 line-length = 88
 target-version = "py314"
-src = ["python_scripts", "tests"]
+src = [".", "tests"]
 
 [tool.ruff.lint]
 preview = true # needed for "DOC" rules
@@ -74,10 +76,6 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"python_scripts/build.py" = [
-    "blind-except", # main() logs any failure and turns it into an exit code
-]
-
 "tests/*" = [
     "assert",          # pytest uses plain asserts
     "D",               # test names are the documentation
@@ -96,7 +94,7 @@ max-complexity = 10
 
 [tool.ty.environment]
 python-version = "3.14"
-extra-paths = ["python_scripts"]
+extra-paths = ["."]
 
 [tool.ty.rules]
 # promote the rules that are warnings by default to errors
@@ -115,4 +113,4 @@ error-on-warning = true
 profile = "jinja"
 indent = 2
 max_line_length = 120
-ignore = "J018" # url_for() is Flask-only; this is a static site
+ignore = "J018" # the pages use plain absolute urls, not url_for()

@@ -1,0 +1,25 @@
+# The website on the VPS. nginx on the host terminates TLS and proxies to it,
+# see deploy/nginx.conf. CI builds the image and pushes it to GHCR; the VPS
+# only needs this file and .env:
+#
+#   docker compose pull && docker compose up -d
+#
+# Locally, `docker compose up --build` builds the image from the source.
+
+services:
+  web:
+    image: ghcr.io/lorossi/lorenzoros.si-website:${SITE_TAG:-latest}
+    build: .
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      # only nginx, on the same machine, can reach the app
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # GitHub data and previews, so a restart does not download them again
+      - cache:/srv/site/.cache
+
+volumes:
+  cache:

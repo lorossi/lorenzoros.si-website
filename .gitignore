@@ -7,13 +7,10 @@ __pycache__
 # settings files (may contain secrets)
 *settings*.toml
 *settings*.toml.bak
-!python_scripts/settings.example.toml
-# ssh keys
-*.key
-id_rsa*
-# generated files
-python_scripts/stats.json
-python_scripts/repos.json
+!settings.example.toml
+.env
+# GitHub data and previews downloaded by the app
+.cache/
+# leftovers of the old static generator
 dist/
-# downloaded repo previews
-python_scripts/.cache/
+python_scripts/

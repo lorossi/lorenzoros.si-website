@@ -6,9 +6,9 @@ from typing import Any, Self
 import pytest
 import requests
 
-from modules.previews import MAX_SIZE, PreviewFetcher
-from modules.repository import Repository
-from modules.settings import ScraperSettings
+from app.previews import MAX_SIZE, PreviewFetcher
+from app.repository import Repository
+from app.settings import ScraperSettings
 
 
 class FakeResponse:

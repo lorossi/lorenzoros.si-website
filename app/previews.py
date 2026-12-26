@@ -9,8 +9,8 @@ from urllib.parse import quote
 
 import requests
 
-from modules.repository import Repository
-from modules.settings import ScraperSettings
+from app.repository import Repository
+from app.settings import ScraperSettings
 
 logger = logging.getLogger(__name__)
 
@@ -114,7 +114,10 @@ class PreviewFetcher:
                 logger.info("%s has no preview (%s)", repo.name, self._preview_path)
                 path.unlink(missing_ok=True)
             else:
-                path.write_bytes(content)
+                # write then rename, so the app never serves a partial file
+                partial = path.with_name(f".{path.name}.partial")
+                partial.write_bytes(content)
+                partial.replace(path)
                 logger.info("Downloaded the preview of %s", repo.name)
 
     def copy_to(self, repos: list[Repository], output: Path) -> dict[str, str]:

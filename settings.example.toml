@@ -1,0 +1,22 @@
+# Every str, int or bool value can be overridden by an environment variable
+# named <SECTION>_<KEY>, e.g. SCRAPER_TOKEN or SITE_DRAFTS.
+# Relative paths are resolved from the folder containing this file.
+
+[Scraper]
+username = "lorossi"                 # GitHub Username
+token = ""                           # GitHub Personal Access Token
+relevant_topic = "released"          # Topic to include for the repos in homepage
+interactive_topic = "interactive"    # GitHub topic marking a repo as interactive
+preview_path = ".github/preview.png" # image in the repo (default branch) used as preview
+# commits whose message contains one of these (case-insensitive) do not count as
+# an update of an interactive repo, so changing the preview keeps the old date
+ignored_commit_messages = ["preview"]
+
+[Site]
+templates_path = "app/templates" # Jinja templates
+static_path = "public_html"      # static assets, served as they are
+data_path = "app/data"           # data files used by the templates
+blog_path = "blog"               # blog articles, in Markdown
+cache_path = ".cache"            # GitHub data and previews, kept between restarts
+refresh_hours = 6                # hours between two GitHub refreshes, 0 to never refresh
+drafts = false                   # publish the draft articles too (for previewing)
